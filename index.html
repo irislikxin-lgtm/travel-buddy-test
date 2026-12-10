@@ -101,12 +101,9 @@
       </div>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const supabaseClient = window.supabase.createClient(
-      'https://fvoxgdtxpgxuvgqepazu.supabase.co',
-      'sb_publishable_PMWPCv71TL2cp558mrdNLg_bveiluMX'
-    );
+    const SUPABASE_URL = 'https://fvoxgdtxpgxuvgqepazu.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PMWPCv71TL2cp558mrdNLg_bveiluMX';
     const types = {
       navigator: { name:'人形导航仪', icon:'🧭', sub:'嘴上说“都可以”，实际上已经把路线、门票和厕所位置都查好了。', teaser:'你不是想控制旅行，你只是希望大家少走一点弯路。', locked:'你的隐藏技能是把混乱行程整理成一张能执行的地图。最适合和随缘流浪艺术家搭配：一个负责规划，一个负责制造意外。' },
       master: { name:'来都来了教主', icon:'⛰️', sub:'“来都来了”“都到门口了”“下次不知道什么时候了。”', teaser:'别人买的是往返票，你买的是不留遗憾。', locked:'你拥有把“顺路看看”升级成“再爬一座山”的神秘力量。和酒店地缚灵同行时，请提前准备一场关于人生选择的谈判。' },
@@ -171,9 +168,22 @@
       button.disabled = true;
       button.textContent = '验证中…';
       try {
-        const { data, error } = await supabaseClient.rpc('redeem_activation_code', { input_code: code });
-        if (error || !data || data.ok !== true) {
-          $('codeError').textContent = error ? '验证服务暂时不可用，请稍后再试。' : (typeof data === 'string' ? '激活码不存在或已经使用。' : (data?.message || '激活码无效。'));
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/redeem_activation_code`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ input_code: code })
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          console.error('Supabase validation failed:', response.status, data);
+          $('codeError').textContent = '验证服务暂时不可用，请稍后再试。';
+          return;
+        }
+        if (!data || data.ok !== true) {
+          $('codeError').textContent = typeof data === 'string' ? '激活码不存在或已经使用。' : (data?.message || '激活码无效。');
           return;
         }
         activated = true;
