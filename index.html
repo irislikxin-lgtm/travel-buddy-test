@@ -26,6 +26,7 @@
     .options { display:grid; gap:11px; }
     .option { text-align:left; color:var(--ink); background:#fffdf8; border:1px solid var(--line); border-radius:15px; padding:15px 14px; line-height:1.55; font-size:15px; cursor:pointer; }
     .option:hover { border-color:var(--accent); background:#fff5e8; }
+    .option:focus { outline:none; }
     .option b { color:var(--accent); margin-right:8px; }
     .tip { color:var(--muted); font-size:13px; line-height:1.6; margin:18px 0 0; }
     .result-head { text-align:center; padding:27px 20px 14px; }
@@ -56,11 +57,11 @@
         <input class="code-input" id="codeInput" placeholder="请输入激活码，例如 TRAVEL-TEST-001" autocomplete="off" />
         <p class="error" id="codeError"></p>
         <button class="button" id="activate">验证并开始</button>
-        <p class="tip">试玩演示码：TRAVEL-TEST-001。正式售卖时，激活码需要由后台生成和核验。</p>
+        <p class="tip">激活码由购买后获得，请勿将激活码转发给他人。</p>
       </div>
     </section>
 
-    <section class="card" id="intro">
+    <section class="card hidden" id="intro">
       <div class="hero">
         <div class="eyebrow">旅行搭子成分鉴定</div>
         <h1>出门旅游，你算人手还是算行李？</h1>
@@ -139,7 +140,7 @@
       const q = questions[index], pct = Math.round(((index + 1) / questions.length) * 100);
       $('count').textContent = `第 ${index + 1} / ${questions.length} 题`; $('percent').textContent = `${pct}%`; $('bar').style.width = `${pct}%`;
       $('question').textContent = q[0]; $('options').innerHTML = '';
-      q[1].forEach(([text, type], n) => { const b = document.createElement('button'); b.className='option'; b.innerHTML = `<b>${String.fromCharCode(65+n)}</b>${text}`; b.onclick = () => { scores[type]++; index++; if (index < questions.length) renderQuestion(); else renderResult(); }; $('options').appendChild(b); });
+      q[1].forEach(([text, type], n) => { const b = document.createElement('button'); b.className='option'; b.innerHTML = `<b>${String.fromCharCode(65+n)}</b>${text}`; b.onclick = () => { b.blur(); scores[type]++; index++; if (index < questions.length) renderQuestion(); else renderResult(); }; $('options').appendChild(b); });
     }
     function renderResult() {
       const ranking = Object.entries(scores).sort((a,b) => b[1]-a[1]); const [key] = ranking[0]; const t = types[key];
