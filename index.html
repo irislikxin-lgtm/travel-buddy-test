@@ -173,7 +173,7 @@
       try {
         const { data, error } = await supabaseClient.rpc('redeem_activation_code', { input_code: code });
         if (error || !data || data.ok !== true) {
-          $('codeError').textContent = error ? '验证服务暂时不可用，请稍后再试。' : (data?.message || '激活码无效。');
+          $('codeError').textContent = error ? '验证服务暂时不可用，请稍后再试。' : (typeof data === 'string' ? '激活码不存在或已经使用。' : (data?.message || '激活码无效。'));
           return;
         }
         activated = true;
