@@ -16,7 +16,6 @@
     .hero p { margin:0; color:#6f6459; line-height:1.75; }
     .body { padding:24px 22px 26px; }
     .button { width:100%; border:0; border-radius:14px; padding:15px 18px; font-size:16px; font-weight:700; color:#fff; background:var(--accent); cursor:pointer; transition:.2s; }
-    .button:hover { transform:translateY(-1px); filter:brightness(1.03); }
     .button.secondary { color:var(--ink); background:#f2e6d6; }
     .hidden { display:none !important; }
     .progress-wrap { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; margin-bottom:12px; }
@@ -25,8 +24,11 @@
     .question { font-size:21px; line-height:1.45; font-weight:800; margin:0 0 18px; }
     .options { display:grid; gap:11px; }
     .option { appearance:none; -webkit-appearance:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; text-align:left; color:var(--ink); background:#fffdf8; border:1px solid var(--line); border-radius:15px; padding:15px 14px; line-height:1.55; font-size:15px; cursor:pointer; }
-    .option:hover { border-color:var(--accent); background:#fff5e8; }
     .option:focus, .option:focus-visible, .option:active { outline:none; box-shadow:none; }
+    @media (hover:hover) and (pointer:fine) {
+      .button:hover { transform:translateY(-1px); filter:brightness(1.03); }
+      .option:hover { border-color:var(--accent); background:#fff5e8; }
+    }
     .option b { color:var(--accent); margin-right:8px; }
     .tip { color:var(--muted); font-size:13px; line-height:1.6; margin:18px 0 0; }
     .result-head { text-align:center; padding:27px 20px 14px; }
