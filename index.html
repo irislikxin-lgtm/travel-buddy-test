@@ -170,8 +170,11 @@
       try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/redeem_activation_code`, {
           method: 'POST',
+          cache: 'no-store',
           headers: {
             'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Content-Profile': 'public',
             'apikey': SUPABASE_PUBLISHABLE_KEY
           },
           body: JSON.stringify({ input_code: code })
@@ -179,7 +182,16 @@
         const data = await response.json().catch(() => null);
         if (!response.ok) {
           console.error('Supabase validation failed:', response.status, data);
-          $('codeError').textContent = '验证服务暂时不可用，请稍后再试。';
+          const serverCode = data && typeof data === 'object' ? data.code : '';
+          if (response.status === 401 || response.status === 403) {
+            $('codeError').textContent = '验证接口权限异常，请联系卖家。';
+          } else if (response.status === 404 || serverCode === 'PGRST202') {
+            $('codeError').textContent = '验证接口还没有刷新，请稍后再试。';
+          } else if (response.status === 400) {
+            $('codeError').textContent = '验证接口参数异常，请联系卖家。';
+          } else {
+            $('codeError').textContent = '验证服务暂时不可用，请稍后再试。';
+          }
           return;
         }
         if (!data || data.ok !== true) {
@@ -190,6 +202,7 @@
         $('codeError').textContent='';
         show('intro');
       } catch (error) {
+        console.error('Supabase validation request failed:', error);
         $('codeError').textContent='验证服务暂时不可用，请稍后再试。';
       } finally {
         button.disabled = false;
