@@ -133,9 +133,12 @@
       ['临时通知明天换一个集合地点，你的第一反应是：', [['打开地图，重新排交通路线。','navigator'],['只要新酒店舒服，换就换吧。','hotel'],['“既然要换，那附近有没有别的景点？”','master'],['你们定好告诉我，我跟着走。','plant']]],
       ['返程前最后一个晚上，你更可能：', [['再去吃一顿，不能让胃带着遗憾回家。','food'],['整理照片，挑出九张最能代表这趟旅行的。','photo'],['把剩下的钱和优惠券算到最后一分。','saver'],['检查证件、充电宝，确认所有人都在群里。','parent']]]
     ];
-    let index = 0; let scores = Object.fromEntries(Object.keys(types).map(k => [k,0]));
+    let index = 0; let activated = false; let scores = Object.fromEntries(Object.keys(types).map(k => [k,0]));
     const $ = id => document.getElementById(id);
-    function show(id) { ['activation','intro','quiz','result'].forEach(x => $(x).classList.toggle('hidden', x !== id)); }
+    function show(id) {
+      if (id !== 'activation' && !activated) id = 'activation';
+      ['activation','intro','quiz','result'].forEach(x => $(x).classList.toggle('hidden', x !== id));
+    }
     function renderQuestion() {
       const q = questions[index], pct = Math.round(((index + 1) / questions.length) * 100);
       $('count').textContent = `第 ${index + 1} / ${questions.length} 题`; $('percent').textContent = `${pct}%`; $('bar').style.width = `${pct}%`;
@@ -147,10 +150,11 @@
       $('icon').textContent=t.icon; $('resultTitle').textContent=t.name; $('resultSub').textContent=t.sub; $('teaser').textContent=t.teaser; $('lockedText').textContent=t.locked;
       show('result');
     }
-    $('start').onclick=()=>{ index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
-    $('restart').onclick=()=>{ index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
-    $('activate').onclick=()=>{ const code = $('codeInput').value.trim().toUpperCase(); if (code === 'TRAVEL-TEST-001') { $('codeError').textContent=''; show('intro'); } else { $('codeError').textContent='激活码不正确，请检查后再试。'; } };
+    $('start').onclick=()=>{ if (!activated) return show('activation'); index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
+    $('restart').onclick=()=>{ if (!activated) return show('activation'); index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
+    $('activate').onclick=()=>{ const code = $('codeInput').value.trim().toUpperCase(); if (code === 'TRAVEL-TEST-001') { activated=true; $('codeError').textContent=''; show('intro'); } else { $('codeError').textContent='激活码不正确，请检查后再试。'; } };
     $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('activate').click(); });
+    show('activation');
   </script>
 </body>
 </html>
