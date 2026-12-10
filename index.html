@@ -24,9 +24,9 @@
     .progress i { display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .25s; }
     .question { font-size:21px; line-height:1.45; font-weight:800; margin:0 0 18px; }
     .options { display:grid; gap:11px; }
-    .option { text-align:left; color:var(--ink); background:#fffdf8; border:1px solid var(--line); border-radius:15px; padding:15px 14px; line-height:1.55; font-size:15px; cursor:pointer; }
+    .option { appearance:none; -webkit-appearance:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; text-align:left; color:var(--ink); background:#fffdf8; border:1px solid var(--line); border-radius:15px; padding:15px 14px; line-height:1.55; font-size:15px; cursor:pointer; }
     .option:hover { border-color:var(--accent); background:#fff5e8; }
-    .option:focus { outline:none; }
+    .option:focus, .option:focus-visible, .option:active { outline:none; box-shadow:none; }
     .option b { color:var(--accent); margin-right:8px; }
     .tip { color:var(--muted); font-size:13px; line-height:1.6; margin:18px 0 0; }
     .result-head { text-align:center; padding:27px 20px 14px; }
@@ -135,15 +135,20 @@
     ];
     let index = 0; let activated = false; let scores = Object.fromEntries(Object.keys(types).map(k => [k,0]));
     const $ = id => document.getElementById(id);
+    function clearOptionFocus() {
+      const active = document.activeElement;
+      if (active && typeof active.blur === 'function') active.blur();
+    }
     function show(id) {
       if (id !== 'activation' && !activated) id = 'activation';
       ['activation','intro','quiz','result'].forEach(x => $(x).classList.toggle('hidden', x !== id));
     }
     function renderQuestion() {
+      clearOptionFocus();
       const q = questions[index], pct = Math.round(((index + 1) / questions.length) * 100);
       $('count').textContent = `第 ${index + 1} / ${questions.length} 题`; $('percent').textContent = `${pct}%`; $('bar').style.width = `${pct}%`;
       $('question').textContent = q[0]; $('options').innerHTML = '';
-      q[1].forEach(([text, type], n) => { const b = document.createElement('button'); b.className='option'; b.innerHTML = `<b>${String.fromCharCode(65+n)}</b>${text}`; b.onclick = () => { b.blur(); scores[type]++; index++; if (index < questions.length) renderQuestion(); else renderResult(); }; $('options').appendChild(b); });
+      q[1].forEach(([text, type], n) => { const b = document.createElement('button'); b.className='option'; b.innerHTML = `<b>${String.fromCharCode(65+n)}</b>${text}`; b.addEventListener('pointerup', () => b.blur()); b.onclick = () => { clearOptionFocus(); scores[type]++; index++; if (index < questions.length) renderQuestion(); else renderResult(); setTimeout(clearOptionFocus, 0); }; $('options').appendChild(b); });
     }
     function renderResult() {
       const ranking = Object.entries(scores).sort((a,b) => b[1]-a[1]); const [key] = ranking[0]; const t = types[key];
