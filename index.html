@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>出门旅游，你算人手还是算行李？</title>
+  <style>
+    :root { --ink:#2b2926; --muted:#867c70; --paper:#fffaf0; --accent:#e8734b; --accent2:#f3c969; --line:#eadfce; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#f4eee5; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+    .app { width:min(100%, 560px); min-height:100vh; margin:0 auto; padding:22px 18px 36px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:24px; box-shadow:0 12px 40px rgba(75,54,35,.08); overflow:hidden; }
+    .hero { padding:34px 26px 28px; background:linear-gradient(140deg,#fff9ec,#ffe7c7); }
+    .eyebrow { color:var(--accent); font-size:13px; letter-spacing:.12em; font-weight:700; }
+    h1 { margin:12px 0 10px; font-size:30px; line-height:1.22; letter-spacing:-.04em; }
+    .hero p { margin:0; color:#6f6459; line-height:1.75; }
+    .body { padding:24px 22px 26px; }
+    .button { width:100%; border:0; border-radius:14px; padding:15px 18px; font-size:16px; font-weight:700; color:#fff; background:var(--accent); cursor:pointer; transition:.2s; }
+    .button:hover { transform:translateY(-1px); filter:brightness(1.03); }
+    .button.secondary { color:var(--ink); background:#f2e6d6; }
+    .hidden { display:none !important; }
+    .progress-wrap { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; margin-bottom:12px; }
+    .progress { height:7px; background:#eee2d2; border-radius:99px; overflow:hidden; margin-bottom:24px; }
+    .progress i { display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .25s; }
+    .question { font-size:21px; line-height:1.45; font-weight:800; margin:0 0 18px; }
+    .options { display:grid; gap:11px; }
+    .option { text-align:left; color:var(--ink); background:#fffdf8; border:1px solid var(--line); border-radius:15px; padding:15px 14px; line-height:1.55; font-size:15px; cursor:pointer; }
+    .option:hover { border-color:var(--accent); background:#fff5e8; }
+    .option b { color:var(--accent); margin-right:8px; }
+    .tip { color:var(--muted); font-size:13px; line-height:1.6; margin:18px 0 0; }
+    .result-head { text-align:center; padding:27px 20px 14px; }
+    .result-icon { width:76px; height:76px; margin:0 auto 13px; display:grid; place-items:center; border-radius:50%; background:#ffe4aa; font-size:38px; }
+    .result-kicker { color:var(--accent); font-size:13px; font-weight:700; letter-spacing:.12em; }
+    .result-title { margin:9px 0 9px; font-size:28px; }
+    .result-sub { color:#6f6459; margin:0; line-height:1.7; }
+    .report { margin:16px 0; padding:18px; border-radius:17px; background:#fff4df; line-height:1.8; }
+    .report strong { color:var(--accent); }
+    .report h3 { margin:0 0 8px; font-size:16px; }
+    .actions { display:grid; gap:10px; margin-top:18px; }
+    .share-note { margin:14px 0 0; text-align:center; color:var(--muted); font-size:12px; }
+    .code-input { width:100%; padding:14px 15px; border:1px solid var(--line); border-radius:14px; background:#fffdf8; color:var(--ink); font-size:16px; outline:none; margin:14px 0 10px; }
+    .code-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(232,115,75,.12); }
+    .error { min-height:20px; margin:0 0 10px; color:#bd4d3a; font-size:13px; }
+    @media (max-width:380px) { h1{font-size:27px;} .question{font-size:19px;} .body{padding:20px 17px;} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card" id="activation">
+      <div class="hero">
+        <div class="eyebrow">购买后输入激活码</div>
+        <h1>先验证一下，旅行马上出发</h1>
+        <p>输入购买后收到的激活码，即可进入旅行搭子人设测试。</p>
+      </div>
+      <div class="body">
+        <input class="code-input" id="codeInput" placeholder="请输入激活码，例如 TRAVEL-TEST-001" autocomplete="off" />
+        <p class="error" id="codeError"></p>
+        <button class="button" id="activate">验证并开始</button>
+        <p class="tip">试玩演示码：TRAVEL-TEST-001。正式售卖时，激活码需要由后台生成和核验。</p>
+      </div>
+    </section>
+
+    <section class="card" id="intro">
+      <div class="hero">
+        <div class="eyebrow">旅行搭子成分鉴定</div>
+        <h1>出门旅游，你算人手还是算行李？</h1>
+        <p>同样是五个人出门，有人负责导航，有人负责拍照，还有人负责被大家带着走。</p>
+      </div>
+      <div class="body">
+        <p class="tip" style="margin-top:0">20 道情景题，约 3 分钟。请选“真实的你”，不要替朋友圈里的自己答题。</p>
+        <button class="button" id="start">开始鉴定</button>
+      </div>
+    </section>
+
+    <section class="card hidden" id="quiz">
+      <div class="body">
+        <div class="progress-wrap"><span id="count">第 1 / 20 题</span><span id="percent">5%</span></div>
+        <div class="progress"><i id="bar" style="width:6%"></i></div>
+        <h2 class="question" id="question"></h2>
+        <div class="options" id="options"></div>
+        <p class="tip">没有标准答案。选完就走，别在这里开旅行规划会。</p>
+      </div>
+    </section>
+
+    <section class="card hidden" id="result">
+      <div class="result-head">
+        <div class="result-icon" id="icon">🧭</div>
+        <div class="result-kicker">你的旅行搭子成分是</div>
+        <h2 class="result-title" id="resultTitle"></h2>
+        <p class="result-sub" id="resultSub"></p>
+      </div>
+      <div class="body">
+        <div class="report"><h3>你的完整旅行搭子报告</h3><div id="teaser"></div><p id="lockedText" style="margin:12px 0 0"></p></div>
+        <div class="actions">
+          <button class="button secondary" id="restart">再测一次</button>
+        </div>
+        <p class="share-note">本测试为一次性激活使用，完成后直接查看完整报告。</p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const types = {
+      navigator: { name:'人形导航仪', icon:'🧭', sub:'嘴上说“都可以”，实际上已经把路线、门票和厕所位置都查好了。', teaser:'你不是想控制旅行，你只是希望大家少走一点弯路。', locked:'你的隐藏技能是把混乱行程整理成一张能执行的地图。最适合和随缘流浪艺术家搭配：一个负责规划，一个负责制造意外。' },
+      master: { name:'来都来了教主', icon:'⛰️', sub:'“来都来了”“都到门口了”“下次不知道什么时候了。”', teaser:'别人买的是往返票，你买的是不留遗憾。', locked:'你拥有把“顺路看看”升级成“再爬一座山”的神秘力量。和酒店地缚灵同行时，请提前准备一场关于人生选择的谈判。' },
+      wanderer: { name:'随缘流浪艺术家', icon:'🌤️', sub:'不看攻略，不订酒店，主打一个“走到哪算哪”。', teaser:'你的路线没有终点，只有下一家看起来不错的小店。', locked:'你相信最好的风景往往不在计划里。你的旅行报告关键词是：临时起意、意外迷路、最后居然还挺好玩。' },
+      plant: { name:'随团盆栽', icon:'🪴', sub:'搬上车、搬下车，到点浇水喂饭。', teaser:'问你去哪，你说都行；问你在哪，你看朋友。', locked:'你不争夺方向盘，也不抢着做攻略，但你是全团稳定的情绪绿植。请记得偶尔提出一个自己的目的地。' },
+      parent: { name:'编外家长', icon:'🧳', sub:'包里有纸、有药、有充电宝，就是没有自己的轻松。', teaser:'明明报的是自由行，最后带了六个自由人。', locked:'你负责数人、看天气、提醒带身份证，并在所有人说“没事”时提前准备好有事的方案。' },
+      hotel: { name:'酒店地缚灵', icon:'🛏️', sub:'景区没能留住你，酒店的遮光窗帘做到了。', teaser:'你的旅行路线：床 → 早餐厅 → 床。', locked:'你认为换个地方睡觉也是旅行的一种形式。请不要被“都到这里了”绑架，酒店才是你真正买单的景点。' },
+      food: { name:'异地饭桶', icon:'🍜', sub:'景点介绍一页没看，菜单已经背到甜品部分。', teaser:'你不一定记得去了哪里，但一定记得那碗面叫什么。', locked:'你的胃是本次旅行的总导演。景点负责路过，美食负责留下。最适合和人形导航仪组队：他找路，你找吃的。' },
+      photo: { name:'朋友圈制片人', icon:'📸', sub:'实际旅行三天，朋友圈连载半个月。', teaser:'同行的人负责旅游，你负责让大家看起来在旅游。', locked:'你对光线、角度和背景路人有着专业判断。全团都可以忘带充电宝，但不能影响你的素材生产。' },
+      saver: { name:'反向财神', icon:'🧮', sub:'每一笔都很划算，合起来不知道为什么这么贵。', teaser:'你省下了二十元，然后为了凑优惠多买了两百元。', locked:'你不是乱花钱，你只是把“优惠”看得太认真。旅行结束后请让账单休息几天，再进行复盘。' }
+    };
+    const questions = [
+      ['旅行群建好了，离出发还有一周，群里只有表情包。你会：', [['发一份攻略，连雨天备选方案都有。','navigator'],['回复“都行”，等待通知集合。','plant'],['把想吃的店全收藏。','food'],['先不排满，到当地再看。','wanderer']]],
+      ['选酒店时，哪条信息最容易让你坐起来？', [['离地铁近，去景点顺路。','navigator'],['床垫舒服，早餐到十一点。','hotel'],['有优惠券，叠加返现。','saver'],['落地窗适合拍照。','photo']]],
+      ['出发前一晚，你最可能在忙什么？', [['往包里塞纸巾、药和创可贴。','parent'],['研究怎么再塞进一个景点。','master'],['问朋友明天到底去哪。','plant'],['找落地后直接吃的店。','food']]],
+      ['早上八点朋友敲门说该出发了，你此刻：', [['已经穿好鞋，准备赶第六个景点。','master'],['身体还在办理退房手续。','hotel'],['问冷不冷，再照朋友穿。','plant'],['正在等光线拍第一张照片。','photo']]],
+      ['途中看到一条没在计划里的小巷，你会：', [['拐进去，惊喜可能就在里面。','wanderer'],['先查地图和出口。','navigator'],['先数一遍人。','parent'],['都到这儿了，进去看看。','master']]],
+      ['午饭时间到了，四个人说“随便”，你会：', [['掏出三家备选。','navigator'],['继续随便，等别人定。','plant'],['打开团购算哪家最划算。','saver'],['先问谁不能吃辣。','parent']]],
+      ['菜上齐了，朋友喊“先别动！”你会：', [['立刻调整角度拍照。','photo'],['筷子停住，但担心菜凉。','food'],['顺手把碗筷和菜转到大家面前。','parent'],['安静待机，等开饭通知。','plant']]],
+      ['下午突然下雨，户外行程泡汤了。你会：', [['切换到室内备用路线。','navigator'],['提议回酒店。','hotel'],['找家小店躲雨，随缘重新开始。','wanderer'],['都到这里了，搜附近还能去哪。','master']]],
+      ['前面还有景点，但要爬四十分钟山。你会：', [['“来都来了！”然后开始爬。','master'],['查坡度、关门时间和下山路线。','navigator'],['问大家腿行不行，必要时分组。','parent'],['礼貌送别，我的腿已经买票了。','hotel']]],
+      ['走了半天发现方向反了，大家同时看向手机。你会：', [['定位并找最近补救路线。','navigator'],['看看附近有什么，走错也算发现。','wanderer'],['拿水让大家先歇会儿。','parent'],['跟着大家转身。','plant']]],
+      ['行程突然空出两个小时，你最想：', [['回酒店躺着。','hotel'],['一个人随便走走。','wanderer'],['去吃昨天没吃上的店。','food'],['去补拍昨天的照片。','photo']]],
+      ['一天花费比预计多，最可能的原因是：', [['为了凑满减多买了东西。','saver'],['加了几个景点，哪个都舍不得删。','master'],['酒店升级了一档。','hotel'],['两顿正餐之间吃了六次。','food']]],
+      ['日落拍照点排起长队，你会：', [['研究角度，排到就一遍拍好。','photo'],['排！网上都说值得。','master'],['换个没人的地方看。','wanderer'],['朋友排我就排，朋友走我就走。','plant']]],
+      ['晚上九点回到酒店，群里问明天安排。你会：', [['发集合时间、交通和购票提醒。','navigator'],['提醒大家充电、带证件。','parent'],['说“你们先出发，我自然醒再加入”。','hotel'],['先核对今天为什么省钱还超支。','saver']]],
+      ['最后一天逛纪念品店，你最可能：', [['因为第二件半价提了两大袋。','saver'],['买点能吃的，回去还能分享。','food'],['被一条新路线吸引，想再去一趟。','wanderer'],['买适合拍照的小物件。','photo']]],
+      ['旅行结束，大家整理照片和聊天记录，最可能出现：', [['朋友圈才更新到旅行第二天。','photo'],['大家问下次还跟不跟你走，你开始安排。','parent'],['你看账单：“明明每笔都省了。”','saver'],['群里问下次去哪，你第一时间回复“带我”。','plant']]],
+      ['刚到一个陌生城市，你第一件事更可能是：', [['先找当地特色美食。','food'],['找一个适合拍照的地标。','photo'],['确认交通卡、路线和回酒店的方法。','navigator'],['先回酒店把行李放好再说。','hotel']]],
+      ['朋友在纪念品店突然说“这个好可爱”，你会：', [['先问有没有优惠、满减和替代款。','saver'],['被说服，顺便开始逛附近的小店。','wanderer'],['提醒大家看好随身物品和集合时间。','parent'],['朋友买什么我就跟着看看。','plant']]],
+      ['临时通知明天换一个集合地点，你的第一反应是：', [['打开地图，重新排交通路线。','navigator'],['只要新酒店舒服，换就换吧。','hotel'],['“既然要换，那附近有没有别的景点？”','master'],['你们定好告诉我，我跟着走。','plant']]],
+      ['返程前最后一个晚上，你更可能：', [['再去吃一顿，不能让胃带着遗憾回家。','food'],['整理照片，挑出九张最能代表这趟旅行的。','photo'],['把剩下的钱和优惠券算到最后一分。','saver'],['检查证件、充电宝，确认所有人都在群里。','parent']]]
+    ];
+    let index = 0; let scores = Object.fromEntries(Object.keys(types).map(k => [k,0]));
+    const $ = id => document.getElementById(id);
+    function show(id) { ['activation','intro','quiz','result'].forEach(x => $(x).classList.toggle('hidden', x !== id)); }
+    function renderQuestion() {
+      const q = questions[index], pct = Math.round(((index + 1) / questions.length) * 100);
+      $('count').textContent = `第 ${index + 1} / ${questions.length} 题`; $('percent').textContent = `${pct}%`; $('bar').style.width = `${pct}%`;
+      $('question').textContent = q[0]; $('options').innerHTML = '';
+      q[1].forEach(([text, type], n) => { const b = document.createElement('button'); b.className='option'; b.innerHTML = `<b>${String.fromCharCode(65+n)}</b>${text}`; b.onclick = () => { scores[type]++; index++; if (index < questions.length) renderQuestion(); else renderResult(); }; $('options').appendChild(b); });
+    }
+    function renderResult() {
+      const ranking = Object.entries(scores).sort((a,b) => b[1]-a[1]); const [key] = ranking[0]; const t = types[key];
+      $('icon').textContent=t.icon; $('resultTitle').textContent=t.name; $('resultSub').textContent=t.sub; $('teaser').textContent=t.teaser; $('lockedText').textContent=t.locked;
+      show('result');
+    }
+    $('start').onclick=()=>{ index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
+    $('restart').onclick=()=>{ index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
+    $('activate').onclick=()=>{ const code = $('codeInput').value.trim().toUpperCase(); if (code === 'TRAVEL-TEST-001') { $('codeError').textContent=''; show('intro'); } else { $('codeError').textContent='激活码不正确，请检查后再试。'; } };
+    $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('activate').click(); });
+  </script>
+</body>
+</html>
