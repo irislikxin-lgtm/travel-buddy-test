@@ -56,7 +56,7 @@
         <p>输入购买后收到的激活码，即可进入旅行搭子人设测试。</p>
       </div>
       <div class="body">
-        <input class="code-input" id="codeInput" placeholder="请输入激活码，例如 TRAVEL-TEST-001" autocomplete="off" />
+        <input class="code-input" id="codeInput" placeholder="请输入购买后收到的激活码" autocomplete="off" />
         <p class="error" id="codeError"></p>
         <button class="button" id="activate">验证并开始</button>
         <p class="tip">激活码由购买后获得，请勿将激活码转发给他人。</p>
@@ -101,7 +101,12 @@
       </div>
     </section>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const supabaseClient = window.supabase.createClient(
+      'https://fvoxgdtxpgxuvgqepazu.supabase.co',
+      'sb_publishable_PMWPCv71TL2cp558mrdNLg_bveiluMX'
+    );
     const types = {
       navigator: { name:'人形导航仪', icon:'🧭', sub:'嘴上说“都可以”，实际上已经把路线、门票和厕所位置都查好了。', teaser:'你不是想控制旅行，你只是希望大家少走一点弯路。', locked:'你的隐藏技能是把混乱行程整理成一张能执行的地图。最适合和随缘流浪艺术家搭配：一个负责规划，一个负责制造意外。' },
       master: { name:'来都来了教主', icon:'⛰️', sub:'“来都来了”“都到门口了”“下次不知道什么时候了。”', teaser:'别人买的是往返票，你买的是不留遗憾。', locked:'你拥有把“顺路看看”升级成“再爬一座山”的神秘力量。和酒店地缚灵同行时，请提前准备一场关于人生选择的谈判。' },
@@ -159,7 +164,28 @@
     }
     $('start').onclick=()=>{ if (!activated) return show('activation'); index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
     $('restart').onclick=()=>{ if (!activated) return show('activation'); index=0; scores=Object.fromEntries(Object.keys(types).map(k => [k,0])); show('quiz'); renderQuestion(); };
-    $('activate').onclick=()=>{ const code = $('codeInput').value.trim().toUpperCase(); if (code === 'TRAVEL-TEST-001') { activated=true; $('codeError').textContent=''; show('intro'); } else { $('codeError').textContent='激活码不正确，请检查后再试。'; } };
+    $('activate').onclick=async()=>{
+      const code = $('codeInput').value.trim().toUpperCase();
+      const button = $('activate');
+      if (!code) { $('codeError').textContent='请先输入激活码。'; return; }
+      button.disabled = true;
+      button.textContent = '验证中…';
+      try {
+        const { data, error } = await supabaseClient.rpc('redeem_activation_code', { input_code: code });
+        if (error || !data || data.ok !== true) {
+          $('codeError').textContent = error ? '验证服务暂时不可用，请稍后再试。' : (data?.message || '激活码无效。');
+          return;
+        }
+        activated = true;
+        $('codeError').textContent='';
+        show('intro');
+      } catch (error) {
+        $('codeError').textContent='验证服务暂时不可用，请稍后再试。';
+      } finally {
+        button.disabled = false;
+        button.textContent = '验证并开始';
+      }
+    };
     $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('activate').click(); });
     show('activation');
   </script>
